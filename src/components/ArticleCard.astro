@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import type { Attraction } from '../lib/attractions';
+
+interface Props {
+  entry: Attraction;
+}
+
+const { entry } = Astro.props;
+const { title, description, heroImage, heroAlt, province, category } = entry.data;
+---
+
+<article class="card">
+  <a href={`/attractions/${entry.id}/`}>
+    <div class="thumb">
+      {
+        heroImage ? (
+          <Image src={heroImage} alt={heroAlt ?? title} width={640} height={400} />
+        ) : (
+          <div class="placeholder" aria-hidden="true">
+            <span>{title.charAt(0)}</span>
+          </div>
+        )
+      }
+    </div>
+    <div class="body">
+      <span class="badge">{category} · {province}</span>
+      <h3>{title}</h3>
+      <p>{description}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+    height: 100%;
+  }
+  .thumb {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #0f5c4c, #2d8a6e 55%, #e8a33d);
+    color: rgb(255 255 255 / 0.85);
+    font: 700 4rem var(--font-serif);
+  }
+  .body {
+    padding: 18px 20px 22px;
+  }
+  h3 {
+    margin: 6px 0 8px;
+    font-size: 1.3rem;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,227 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { formatDate, getAttractions, type Attraction } from '../../lib/attractions';
+import { slugify } from '../../consts';
+
+export const getStaticPaths = (async () => {
+  const all = await getAttractions();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: Attraction;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+const related = (await getAttractions())
+  .filter((a) => a.id !== entry.id && (a.data.province === d.province || a.data.category === d.category))
+  .slice(0, 3);
+
+const ogImage = d.heroImage ? (await getImage({ src: d.heroImage, width: 1200, format: 'jpeg' })).src : undefined;
+
+const facts = [
+  ['Province', d.province],
+  ['District', d.district],
+  ['Category', d.category],
+  ['Best time to visit', d.bestTime],
+  ['Entry fee', d.entryFee],
+].filter(([, v]) => v) as [string, string][];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.pubDate.toISOString(),
+  dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
+  ...(ogImage && { image: new URL(ogImage, Astro.site).href }),
+  about: { '@type': 'TouristAttraction', name: d.title, address: { '@type': 'PostalAddress', addressRegion: `${d.province} Province`, addressCountry: 'LK' } },
+  publisher: { '@type': 'Organization', name: 'StreamLanka', url: Astro.site?.href },
+};
+---
+
+<BaseLayout title={d.title} description={d.description} image={ogImage} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="container article-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/attractions/">Attractions</a> ›
+        <a href={`/provinces/${slugify(d.province)}/`}>{d.province} Province</a>
+      </nav>
+      <span class="badge">{d.category}</span>
+      <h1>{d.title}</h1>
+      <p class="desc">{d.description}</p>
+      <p class="meta">
+        Published <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+        {
+          d.updatedDate && (
+            <>
+              {' '}· Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time>
+            </>
+          )
+        }
+      </p>
+    </header>
+
+    {
+      d.heroImage && (
+        <figure class="hero-img">
+          <Image src={d.heroImage} alt={d.heroAlt ?? d.title} width={1200} loading="eager" fetchpriority="high" />
+        </figure>
+      )
+    }
+
+    <div class="container layout">
+      <div class="main">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          d.tags.length > 0 && (
+            <ul class="chips tags">
+              {d.tags.map((t) => (
+                <li class="chip">#{t}</li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      {
+        facts.length > 0 && (
+          <aside class="facts" aria-label="Quick facts">
+            <h2>Quick facts</h2>
+            <dl>
+              {facts.map(([k, v]) => (
+                <div>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="container related">
+        <h2>You might also like</h2>
+        <div class="grid">
+          {related.map((r) => (
+            <ArticleCard entry={r} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .article-head {
+    padding-top: 40px;
+  }
+  .crumbs {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .crumbs a {
+    color: var(--muted);
+  }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3rem);
+    margin: 6px 0 12px;
+  }
+  .desc {
+    max-width: 70ch;
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .meta {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .hero-img {
+    width: min(1120px, 100% - 32px);
+    margin: 24px auto 0;
+  }
+  .hero-img :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+    max-height: 560px;
+    object-fit: cover;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+    align-items: start;
+    margin-top: 32px;
+  }
+  .main {
+    min-width: 0;
+  }
+  .prose > :global(:first-child) {
+    margin-top: 0;
+  }
+  .facts {
+    position: sticky;
+    top: 88px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--saffron);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .facts h2 {
+    font-size: 1.2rem;
+    margin: 0 0 14px;
+  }
+  .facts dl {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .facts {
+      position: static;
+      order: -1;
+    }
+    .facts dl {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+  }
+  dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .tags {
+    margin-top: 40px;
+  }
+  .related h2 {
+    font-size: 1.8rem;
+    margin: 64px 0 20px;
+  }
+</style>

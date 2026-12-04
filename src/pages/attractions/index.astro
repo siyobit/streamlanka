@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getAttractions } from '../../lib/attractions';
+import { PROVINCES, slugify } from '../../consts';
+
+const all = await getAttractions();
+const provinces = PROVINCES.filter((p) => all.some((a) => a.data.province === p));
+---
+
+<BaseLayout
+  title="All Attractions"
+  description="Every tourist attraction we've written about in Sri Lanka — heritage sites, temples, beaches, national parks and hill country."
+>
+  <div class="container">
+    <header class="page-head">
+      <h1>Tourist attractions in Sri Lanka</h1>
+      <p>{all.length} guides to the island's must-see places.</p>
+    </header>
+
+    <ul class="chips" aria-label="Filter by province">
+      <li><a class="chip" href="/attractions/" aria-current="page">All</a></li>
+      {
+        provinces.map((p) => (
+          <li>
+            <a class="chip" href={`/provinces/${slugify(p)}/`}>
+              {p}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="grid">
+      {all.map((entry) => <ArticleCard entry={entry} />)}
+    </div>
+  </div>
+</BaseLayout>

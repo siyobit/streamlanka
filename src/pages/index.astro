@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getAttractions } from '../lib/attractions';
+import { PROVINCES, SITE_DESCRIPTION, SITE_TAGLINE, slugify } from '../consts';
+
+const all = await getAttractions();
+const featured = all.filter((a) => a.data.featured).slice(0, 3);
+const latest = all.filter((a) => !featured.includes(a)).slice(0, 6);
+const provincesWithPosts = PROVINCES.filter((p) => all.some((a) => a.data.province === p));
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container">
+      <p class="kicker">Sri Lanka travel guide</p>
+      <h1>{SITE_TAGLINE}</h1>
+      <p class="lead">{SITE_DESCRIPTION}</p>
+      <a class="btn" href="/attractions/">Explore attractions</a>
+    </div>
+  </section>
+
+  <div class="container">
+    {
+      featured.length > 0 && (
+        <section>
+          <h2>Featured</h2>
+          <div class="grid">
+            {featured.map((entry) => (
+              <ArticleCard entry={entry} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      latest.length > 0 && (
+        <section>
+          <h2>Latest articles</h2>
+          <div class="grid">
+            {latest.map((entry) => (
+              <ArticleCard entry={entry} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      provincesWithPosts.length > 0 && (
+        <section>
+          <h2>Browse by province</h2>
+          <ul class="chips">
+            {provincesWithPosts.map((p) => (
+              <li>
+                <a class="chip" href={`/provinces/${slugify(p)}/`}>
+                  {p} Province
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    color: #fff;
+    background:
+      radial-gradient(circle at 85% 20%, rgb(232 163 61 / 0.45), transparent 45%),
+      linear-gradient(135deg, #0a4338, #0f5c4c 60%, #2d8a6e);
+    padding-block: clamp(56px, 10vw, 110px);
+    margin-bottom: 24px;
+  }
+  .kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
+    color: #f5d9a8;
+    margin: 0 0 8px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    margin: 0 0 16px;
+    max-width: 18ch;
+  }
+  .lead {
+    font-size: 1.15rem;
+    max-width: 55ch;
+    color: #e2efeb;
+    margin: 0 0 28px;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--saffron);
+    color: #2a1b05;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn:hover {
+    background: #f0b65a;
+  }
+  section h2 {
+    font-size: 1.8rem;
+    margin: 48px 0 20px;
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getAttractions, type Attraction } from '../../lib/attractions';
+import { PROVINCES, slugify } from '../../consts';
+
+export const getStaticPaths = (async () => {
+  const all = await getAttractions();
+  return PROVINCES.map((name) => ({
+    params: { province: slugify(name) },
+    props: { name, entries: all.filter((a) => a.data.province === name) },
+  })).filter((p) => p.props.entries.length > 0);
+}) satisfies GetStaticPaths;
+
+interface Props {
+  name: string;
+  entries: Attraction[];
+}
+
+const { name, entries } = Astro.props;
+const all = await getAttractions();
+const provinces = PROVINCES.filter((p) => all.some((a) => a.data.province === p));
+---
+
+<BaseLayout
+  title={`Attractions in ${name} Province`}
+  description={`Tourist attractions and places to visit in the ${name} Province of Sri Lanka.`}
+>
+  <div class="container">
+    <header class="page-head">
+      <h1>{name} Province</h1>
+      <p>{entries.length} {entries.length === 1 ? 'place' : 'places'} to visit in the {name} Province.</p>
+    </header>
+
+    <ul class="chips" aria-label="Filter by province">
+      <li><a class="chip" href="/attractions/">All</a></li>
+      {
+        provinces.map((p) => (
+          <li>
+            <a class="chip" href={`/provinces/${slugify(p)}/`} aria-current={p === name ? 'page' : undefined}>
+              {p}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="grid">
+      {entries.map((entry) => <ArticleCard entry={entry} />)}
+    </div>
+  </div>
+</BaseLayout>
