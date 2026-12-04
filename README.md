@@ -54,7 +54,7 @@ Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repos
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
-- Preview command: `npx wrangler versions upload`
+- Preview command: `npx wrangler preview`
 - Node version comes from `.nvmrc` (or set the build variable `NODE_VERSION` = `22.23.4`)
 
 ### Option B — Deploy from your machine
