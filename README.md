@@ -1,6 +1,6 @@
 # StreamLanka
 
-Travel articles about tourist attractions in Sri Lanka — built with [Astro](https://astro.build) and hosted on Cloudflare Pages at **https://streamlanka.com**.
+Travel articles about tourist attractions in Sri Lanka — built with [Astro](https://astro.build) and hosted on Cloudflare at **https://streamlanka.com**.
 
 ## Local development
 
@@ -44,31 +44,31 @@ Images referenced in `heroImage` or in the article body (`![alt](./images/x.jpg)
 
 Province pages (`/provinces/<name>/`), the sitemap, RSS feed (`/rss.xml`) and SEO tags (Open Graph, JSON-LD) are generated automatically.
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare (Workers static assets)
 
-### Option A — Git integration (recommended, auto-deploys on every push)
+`wrangler.jsonc` tells Cloudflare to serve the built `dist/` folder as static assets.
 
-1. Push this folder to a GitHub or GitLab repository.
-2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → pick the repo.
-3. Build settings:
-   - Framework preset: **Astro**
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Environment variable: `NODE_VERSION` = `22.23.4`
-4. **Save and Deploy**. You'll get a `*.pages.dev` URL.
+### Option A — Git integration (auto-deploys on every push to `main`)
 
-### Option B — Direct upload from your machine
+Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → `siyobit/streamlanka`:
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Preview command: `npx wrangler versions upload`
+- Node version comes from `.nvmrc` (or set the build variable `NODE_VERSION` = `22.23.4`)
+
+### Option B — Deploy from your machine
 
 ```bash
 npx wrangler login
-npm run deploy     # builds and uploads dist/ to the "streamlanka" Pages project
+npm run deploy
 ```
 
 ### Connect the domain
 
 1. Make sure `streamlanka.com` is added to your Cloudflare account (nameservers pointed to Cloudflare).
-2. Pages project → **Custom domains** → add `streamlanka.com` and `www.streamlanka.com`.
+2. Worker → **Settings → Domains & Routes** → add `streamlanka.com` and `www.streamlanka.com`.
 3. To redirect `www` → apex, create a **Redirect Rule** (Rules → Redirect Rules) for hostname `www.streamlanka.com`
-   → `https://streamlanka.com${path}` (301). Pages `_redirects` files can't do domain-level redirects.
+   → `https://streamlanka.com${path}` (301).
 
 Security and caching headers are set in `public/_headers`.
