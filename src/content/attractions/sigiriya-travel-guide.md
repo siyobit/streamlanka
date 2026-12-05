@@ -7,7 +7,7 @@ province: Central
 category: Heritage
 district: Matale
 tags: ["Sigiriya", "Cultural Triangle", "UNESCO Heritage", "Sri Lanka", "Hiking"]
-heroImage: ./images/sigiriya-lion-rock.jpg
+heroImage: ./images/sigiriya-travel-guide.jpg
 ---
 
 Rising 200 meters above the central jungle plains, **Sigiriya (Lion Rock)** is Sri Lanka’s most iconic UNESCO World Heritage Site. Built in the 5th century AD by King Kashyapa, this ancient rock fortress combines sophisticated hydraulic water gardens, world-famous frescoes, and panoramic summit ruins.

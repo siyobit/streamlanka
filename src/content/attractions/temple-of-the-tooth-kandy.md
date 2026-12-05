@@ -9,6 +9,7 @@ bestTime: Year-round; July/August for the Esala Perahera festival
 entryFee: Ticket required for foreign visitors
 tags: [unesco, kandy, buddhism, festival]
 featured: true
+heroImage: ./images/temple-of-the-tooth-kandy.jpg
 ---
 
 On the shores of Kandy Lake stands **Sri Dalada Maligawa**, the Temple of the Sacred Tooth Relic. It enshrines a tooth relic of the Buddha, which for centuries has been a symbol of sovereignty in Sri Lanka — whoever held the relic held the right to rule. The temple is part of the Sacred City of Kandy UNESCO World Heritage Site.

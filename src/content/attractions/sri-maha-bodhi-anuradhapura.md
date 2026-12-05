@@ -9,6 +9,7 @@ bestTime: May to September (dry season); Poya full-moon days are busiest and mos
 entryFee: Free to worship — a separate ticket covers the Sacred City's archaeological sites
 tags: [unesco, anuradhapura, buddhism, cultural-triangle, atamasthana]
 featured: true
+heroImage:  ./images/sri-maha-bodhi-anuradhapura.jpg
 ---
 
 In the heart of the ancient city of Anuradhapura grows one of the most sacred trees in the world. The **Jaya Sri Maha Bodhi** is a sacred fig (*Ficus religiosa*) that, according to Sri Lankan chronicles, was grown from a branch of the very Bodhi tree in Bodh Gaya, India, under which Siddhartha Gautama attained enlightenment and became the Buddha.

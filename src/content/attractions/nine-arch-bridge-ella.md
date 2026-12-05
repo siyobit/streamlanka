@@ -8,6 +8,7 @@ category: Hill Country
 bestTime: December to March for clearer skies
 entryFee: Free
 tags: [ella, train, hiking, tea]
+heroImage: ./images/nine-arch-bridge-ella.jpg
 ---
 
 Tucked into the hills of the Uva Province, the small town of **Ella** has become a favourite stop for travellers — and its star attraction is the **Nine Arch Bridge**, also known as the *Bridge in the Sky*.

@@ -9,6 +9,7 @@ bestTime: January to April (dry season); arrive at opening time
 entryFee: Ticket required — check the current foreign/local rate at the gate
 tags: [unesco, cultural-triangle, hiking, history]
 featured: true
+heroImage: ./images/sigiriya-lion-rock.jpg
 ---
 
 Rising about 200 metres above the surrounding plains, **Sigiriya** is Sri Lanka's most iconic landmark and a UNESCO World Heritage Site. In the 5th century AD, King Kashyapa built his royal palace on the summit of this granite rock, turning it into one of the most remarkable fortresses of the ancient world.
